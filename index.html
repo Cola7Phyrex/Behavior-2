@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16162a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Habits">
+  <title>Habit Tracker</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="icon" href="./icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar glass-card">
+      <div class="topbar-copy">
+        <p class="eyebrow">Behavior II</p>
+        <h1>Habit Tracker</h1>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="tab-panel is-active" data-tab="checkin">
+        <div class="habit-strip-wrap glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Today</p>
+              <h2>习惯打卡</h2>
+            </div>
+            <button class="icon-button accent" id="addHabitButton" type="button" aria-label="新增习惯">+</button>
+          </div>
+          <div class="habit-strip" id="habitStrip"></div>
+          <p class="helper-text" id="habitEmptyState">创建你的第一个习惯，开始记录。</p>
+        </div>
+
+        <section class="hero-card glass-card">
+          <div class="hero-meta">
+            <p class="eyebrow">Current Habit</p>
+            <button class="habit-title-button" id="renameHabitButton" type="button">请选择一个习惯</button>
+            <p class="hero-status" id="habitStatusText">长按 1 秒完成或取消今天的打卡。</p>
+          </div>
+          <div class="checkin-stage">
+            <button class="checkin-button" id="checkinButton" type="button" aria-label="长按打卡">
+              <span class="button-core">
+                <span class="button-day" id="buttonDayLabel">待开始</span>
+                <strong id="buttonStateLabel">Hold</strong>
+              </span>
+              <span class="hold-ring"></span>
+            </button>
+            <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="week-card glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Weekly</p>
+              <h2>周进度</h2>
+            </div>
+            <p class="week-caption" id="weekCaption"></p>
+          </div>
+          <div class="week-grid" id="weekGrid"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-tab="stats">
+        <section class="stats-header glass-card">
+          <div>
+            <p class="eyebrow">Insight</p>
+            <h2>统计与评价</h2>
+          </div>
+        </section>
+
+        <section class="habit-strip-wrap glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Focus Habit</p>
+              <h2>选择统计习惯</h2>
+            </div>
+          </div>
+          <div class="habit-strip" id="statsHabitStrip"></div>
+          <p class="helper-text" id="statsHabitEmptyState">先创建一个习惯，再查看统计。</p>
+        </section>
+
+        <section class="stats-overview glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Summary</p>
+              <h2 id="statsHabitTitle">当前习惯统计</h2>
+            </div>
+          </div>
+          <div class="metric-grid" id="statsOverview"></div>
+        </section>
+
+        <section class="chart-card glass-card">
+          <div class="segmented" id="chartRangeToggle">
+            <button class="segmented-button is-active" data-range="week" type="button">周</button>
+            <button class="segmented-button" data-range="month" type="button">月</button>
+            <button class="segmented-button" data-range="year" type="button">年</button>
+          </div>
+        </section>
+
+        <section class="chart-card glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Visualization</p>
+              <h2>完成热力图</h2>
+            </div>
+            <p class="helper-inline" id="chartLabel"></p>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+        </section>
+
+        <section class="milestone-card glass-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Milestones</p>
+              <h2>评价等级</h2>
+            </div>
+            <button class="icon-button" id="addMilestoneButton" type="button">新增</button>
+          </div>
+          <div id="milestoneSummary" class="milestone-summary"></div>
+          <div id="milestoneList" class="milestone-list"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-tab="data">
+        <section class="data-card glass-card">
+          <div>
+            <p class="eyebrow">Backup</p>
+            <h2>数据管理</h2>
+          </div>
+          <div class="data-actions">
+            <button class="action-button accent" id="exportButton" type="button">导出 JSON</button>
+            <label class="action-button" for="importInput">导入 JSON</label>
+            <input id="importInput" type="file" accept="application/json" hidden>
+          </div>
+          <div class="tips-list">
+            <p>导出文件包含习惯名称、创建时间、打卡记录和里程碑设置。</p>
+            <p>建议定期导出到 iCloud Drive、Dropbox 或 GitHub 仓库，避免浏览器清缓存导致数据丢失。</p>
+            <p>本应用优先使用本地 `localStorage`，离线状态下也可正常查看与记录。</p>
+          </div>
+        </section>
+
+        <section class="data-card glass-card">
+          <div>
+            <p class="eyebrow">Sync</p>
+            <h2>家庭同步（预留）</h2>
+          </div>
+          <div class="sync-form">
+            <label class="field-label" for="syncEndpointInput">同步地址</label>
+            <input id="syncEndpointInput" class="text-input" type="url" placeholder="例如：https://your-home-server.example.com/api/sync">
+            <label class="field-label" for="syncSecretInput">访问密钥</label>
+            <input id="syncSecretInput" class="text-input" type="password" placeholder="可选，但建议填写">
+          </div>
+          <div class="data-actions">
+            <button class="action-button accent" id="saveSyncSettingsButton" type="button">保存配置</button>
+            <button class="action-button" id="pushToMacButton" type="button">PWA -> Mac</button>
+            <button class="action-button" id="pullFromMacButton" type="button">Mac -> PWA</button>
+          </div>
+          <div class="tips-list">
+            <p id="syncStatusText">未配置同步地址</p>
+            <p id="syncHintText">GitHub Pages 版默认只做本地保存。等 Mac 后端支持 HTTPS 后，再在这里配置手动同步。</p>
+          </div>
+        </section>
+
+        <section class="data-card glass-card">
+          <div>
+            <p class="eyebrow">Storage</p>
+            <h2>当前概况</h2>
+          </div>
+          <div class="storage-grid" id="storageGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="tabbar glass-card" aria-label="主导航">
+      <button class="tab-button is-active" data-target="checkin" type="button">
+        <span>打卡</span>
+      </button>
+      <button class="tab-button" data-target="stats" type="button">
+        <span>统计</span>
+      </button>
+      <button class="tab-button" data-target="data" type="button">
+        <span>数据</span>
+      </button>
+    </nav>
+  </div>
+
+  <template id="habitChipTemplate">
+    <button class="habit-chip" type="button">
+      <span class="habit-chip-name"></span>
+    </button>
+  </template>
+
+  <template id="metricCardTemplate">
+    <button class="metric-pill metric-pill-button" type="button"></button>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
